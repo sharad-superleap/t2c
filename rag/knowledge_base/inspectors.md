@@ -198,4 +198,5 @@ Wait for your application to be approved.
 Check that you're approved and that your profile city matches your area's spelling. New requests come only from households in the same city.
 
 **Who do I contact for help?**
-[TODO: add inspector support email / phone]
+PHONE: +91-8105801491
+EMAIL ADDRESS: sharadsinha8789@gmail.com

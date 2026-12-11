@@ -268,4 +268,5 @@ Not currently. Streaks track your daily habit.
 Check the status in Pickup History or on your Dashboard. Household users don't currently receive in-app notifications.
 
 **Who do I contact for help?**
-[TODO: add support email / phone]
+PHONE: +91-8105801491
+EMAIL ADDRESS: sharadsinha8789@gmail.com
