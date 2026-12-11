@@ -45,6 +45,11 @@ const resaleStoreProductsSchema = new Schema({
         enum: ["pending_review", "approved", "rejected", "live", "sold", "expired"],
         default: "pending_review",
     },
+    tag: {
+        type: String,
+        enum: ["sale", "rent"],
+        required: true,
+    },
     rejectionReason: {
         type: String
     },

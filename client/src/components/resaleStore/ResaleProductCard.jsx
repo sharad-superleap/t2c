@@ -1,5 +1,5 @@
 import { Sparkles, MapPin, Tag, Coins, Eye, Trash2, Calendar, ShieldCheck, CheckCircle2 } from 'lucide-react'
-import { RESALE_STATUS } from '../../utils/constants'
+import { RESALE_STATUS, RESALE_TAGS } from '../../utils/constants'
 
 export default function ResaleProductCard({
   product,
@@ -15,6 +15,8 @@ export default function ResaleProductCard({
     label: product.status || 'Unknown',
     color: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
   }
+  const normalizedTag = product.tag?.toLowerCase()
+  const tagMeta = normalizedTag ? RESALE_TAGS[normalizedTag] : null
 
   const isLive = product.status === 'live'
   const isPending = product.status === 'pending_review'
@@ -47,15 +49,25 @@ export default function ResaleProductCard({
 
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
 
-        {/* Status Badge */}
-        {(isOwner || isAdmin || !isLive) && (
-          <div className="absolute top-3 left-3">
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md shadow-md ${statusMeta.color}`}
-            >
-              {isLive && <CheckCircle2 className="h-3 w-3" />}
-              {statusMeta.label}
-            </span>
+        {/* Listing Type (Sale/Rent) & Status Badges */}
+        {(tagMeta || isOwner || isAdmin || !isLive) && (
+          <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 pr-12">
+            {tagMeta && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md shadow-md ${tagMeta.color}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${tagMeta.dot}`} />
+                {tagMeta.label}
+              </span>
+            )}
+            {(isOwner || isAdmin || !isLive) && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md shadow-md ${statusMeta.color}`}
+              >
+                {isLive && <CheckCircle2 className="h-3 w-3" />}
+                {statusMeta.label}
+              </span>
+            )}
           </div>
         )}
 

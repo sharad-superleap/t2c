@@ -12,6 +12,7 @@ export const createResaleProduct = async (req, res) => {
             stock,
             lng,
             lat,
+            tag,
         } = req.body;
 
         if (lng === undefined || lat === undefined) {
@@ -40,6 +41,14 @@ export const createResaleProduct = async (req, res) => {
                         message: `User not found.`
                     }
                 )
+        }
+
+        const normalizedTag = tag ? String(tag).trim().toLowerCase() : "";
+        if (!["sale", "rent"].includes(normalizedTag)) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid listing tag ('sale' or 'rent') is required."
+            });
         }
 
         const imageUrls = [];
@@ -72,6 +81,7 @@ export const createResaleProduct = async (req, res) => {
             stock: Number(stock) || 1,
             imageUrls,
             status: "pending_review",
+            tag: normalizedTag,
             location: {
                 type: "Point",
                 coordinates: [Number(lng), Number(lat)],
@@ -133,18 +143,32 @@ export const getAllResaleProductsPerSeller = async (req, res) => {
     }
 }
 
-export const getLiveResaleProducts = async (req, res) => {
+export const getLiveResaleProducts = async (req, res, next) => {
+    const currentUserId = req.user?.userId;
+
+    if (!currentUserId) {
+        return res.status(401).json({
+            success: false,
+            message: "Login First."
+        })
+    }
+
     try {
+        if (req.query?.tag && String(req.query.tag).trim().toLowerCase() !== "all") {
+            return next();
+        }
+
         const now = new Date();
         const liveProducts = await ResaleStoreProducts.find({
             status: "live",
+            seller: { $ne: currentUserId },
             $or: [
                 { liveTill: { $gte: now } },
                 { liveTill: null }
             ]
         })
-        .populate("seller", "firstName lastName email phone")
-        .sort({ createdAt: -1 });
+            .populate("seller", "firstName lastName email phone")
+            .sort({ createdAt: -1 });
 
         return res.status(200).json({
             success: true,
@@ -242,6 +266,55 @@ export const deleteResaleProduct = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: `Error while deleting resale product: ${error.message || error}`
+        })
+    }
+}
+
+export const getProductsByTag = async (req, res) => {
+    try {
+
+        const userId = req.user?.userId;
+
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login First."
+            })
+        }
+
+        // get products per tag
+        const rawTag = req.query?.tag || (typeof req.body === "string" ? req.body : req.body?.tag);
+        const tagToSearch = rawTag ? String(rawTag).trim().toLowerCase() : "";
+
+        if (!["sale", "rent"].includes(tagToSearch)) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid tag ('sale' or 'rent') is required."
+            })
+        }
+
+        const productsAsPerTag = await ResaleStoreProducts.find({
+            tag: tagToSearch,
+            status: "live",
+            $or: [
+                { liveTill: { $gte: new Date() } },
+                { liveTill: null }
+            ]
+        })
+            .populate("seller", "firstName lastName email phone")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: `Fetched ${productsAsPerTag.length} products as per tag.`,
+            allResaleProducts: productsAsPerTag,
+            products: productsAsPerTag
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "internal server error.",
         })
     }
 }
