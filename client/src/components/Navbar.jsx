@@ -64,9 +64,6 @@ export default function Navbar() {
                 <NavLink to="/resale" className={inspectorNavLinkClass}>
                   Resale Store
                 </NavLink>
-                <NavLink to="/inspector/profile" className={inspectorNavLinkClass}>
-                  Profile
-                </NavLink>
               </>
             ) : isAdmin ? (
               <>
@@ -141,21 +138,13 @@ export default function Navbar() {
                   <span>Admin</span>
                 </div>
               )}
-              {!isInspector && (
-                <NavLink
-                  to="/profile"
-                  className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-200 hover:bg-white/5"
-                >
-                  <User className="h-4 w-4 text-t2c-400" />
-                  {displayName}
-                </NavLink>
-              )}
-              {isInspector && (
-                <span className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-200">
-                  <User className="h-4 w-4 text-blue-400" />
-                  {displayName}
-                </span>
-              )}
+              <NavLink
+                to={isInspector ? '/inspector/profile' : '/profile'}
+                className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-200 hover:bg-white/5"
+              >
+                <User className={`h-4 w-4 ${isInspector ? 'text-blue-400' : 'text-t2c-400'}`} />
+                {displayName}
+              </NavLink>
               {isInspector && (
                 <NotificationsDropdown />
               )}
