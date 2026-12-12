@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { updateAdminResaleProduct, deleteAdminResaleProduct } from '../../api/admin'
 import Alert from '../Alert'
-import { RESALE_STATUS, RESALE_TAGS } from '../../utils/constants'
+import { RESALE_STATUS, RESALE_TAGS, formatRentUnit } from '../../utils/constants'
 
 export default function AdminResaleModal({ product, onClose, onUpdated, onDeleted }) {
   const [activeTab, setActiveTab] = useState(
@@ -149,6 +149,7 @@ export default function AdminResaleModal({ product, onClose, onUpdated, onDelete
   }
   const normalizedTag = product.tag?.toLowerCase()
   const tagMeta = normalizedTag ? RESALE_TAGS[normalizedTag] : null
+  const rentUnitLabel = formatRentUnit(product.tag, product.unit)
 
   return (
     <div
@@ -210,7 +211,7 @@ export default function AdminResaleModal({ product, onClose, onUpdated, onDelete
                   {tagMeta && (
                     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${tagMeta.color}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${tagMeta.dot}`} />
-                      {tagMeta.label}
+                      {tagMeta.label}{rentUnitLabel ? ` · ${rentUnitLabel}` : ''}
                     </span>
                   )}
                 </div>
@@ -292,7 +293,10 @@ export default function AdminResaleModal({ product, onClose, onUpdated, onDelete
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-medium text-slate-200 mb-1">
-                  Resale Price (INR ₹) <span className="text-red-400">*</span>
+                  {normalizedTag === 'rent'
+                    ? `Rental Price (INR ₹${rentUnitLabel ? ` — ${rentUnitLabel}` : ''})`
+                    : 'Resale Price (INR ₹)'}{' '}
+                  <span className="text-red-400">*</span>
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>

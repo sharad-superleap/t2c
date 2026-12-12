@@ -1,5 +1,5 @@
 import { Sparkles, MapPin, Tag, Coins, Eye, Trash2, Calendar, ShieldCheck, CheckCircle2 } from 'lucide-react'
-import { RESALE_STATUS, RESALE_TAGS } from '../../utils/constants'
+import { RESALE_STATUS, RESALE_TAGS, formatRentUnit } from '../../utils/constants'
 
 export default function ResaleProductCard({
   product,
@@ -17,6 +17,7 @@ export default function ResaleProductCard({
   }
   const normalizedTag = product.tag?.toLowerCase()
   const tagMeta = normalizedTag ? RESALE_TAGS[normalizedTag] : null
+  const rentUnitLabel = formatRentUnit(product.tag, product.unit)
 
   const isLive = product.status === 'live'
   const isPending = product.status === 'pending_review'
@@ -122,17 +123,27 @@ export default function ResaleProductCard({
           <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-white/5 pt-3">
             <div>
               {formattedPrice ? (
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex flex-wrap items-baseline gap-1.5">
                   <span className="font-display text-lg font-bold text-white">
                     {formattedPrice}
                   </span>
+                  {rentUnitLabel && (
+                    <span className="text-xs font-semibold text-cyan-300">
+                      / {rentUnitLabel}
+                    </span>
+                  )}
                   <span className="text-[11px] text-slate-400">
                     (~{Math.round(Number(product.price) * 20)} coins)
                   </span>
                 </div>
               ) : (
-                <div className="text-xs font-medium text-amber-300/90 flex items-center gap-1">
+                <div className="text-xs font-medium text-amber-300/90 flex flex-wrap items-center gap-1.5">
                   <span>Awaiting Admin Price</span>
+                  {rentUnitLabel && (
+                    <span className="text-[11px] font-semibold text-cyan-300">
+                      ({rentUnitLabel})
+                    </span>
+                  )}
                 </div>
               )}
             </div>

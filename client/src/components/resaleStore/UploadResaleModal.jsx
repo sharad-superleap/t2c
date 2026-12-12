@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { X, Upload, MapPin, Sparkles, AlertCircle, ImagePlus, Loader2, CheckCircle2, Tag } from 'lucide-react'
+import { X, Upload, MapPin, Sparkles, AlertCircle, ImagePlus, Loader2, CheckCircle2, Tag, Clock } from 'lucide-react'
 import { createResaleProduct } from '../../api/resale'
 import Alert from '../Alert'
+import { RESALE_RENT_UNITS } from '../../utils/constants'
 
 export default function UploadResaleModal({ onClose, onSuccess }) {
   const [form, setForm] = useState({
@@ -9,6 +10,7 @@ export default function UploadResaleModal({ onClose, onSuccess }) {
     brand: '',
     stock: '1',
     tag: 'sale',
+    unit: '',
     description: '',
     address: '',
     lat: '',
@@ -84,6 +86,11 @@ export default function UploadResaleModal({ onClose, onSuccess }) {
       return
     }
 
+    if (form.tag === 'rent' && !form.unit) {
+      setError('Please select a rental unit (per hour, per day, or per month).')
+      return
+    }
+
     if (form.lat === '' || form.lng === '') {
       setError('Product location (latitude & longitude) is required. Click "Use Current Location" or enter them.')
       return
@@ -91,7 +98,11 @@ export default function UploadResaleModal({ onClose, onSuccess }) {
 
     setSubmitting(true)
     try {
-      const data = await createResaleProduct(form, images)
+      const payload = {
+        ...form,
+        unit: form.tag === 'rent' ? form.unit : undefined,
+      }
+      const data = await createResaleProduct(payload, images)
       previews.forEach((url) => URL.revokeObjectURL(url))
       onSuccess(data.resaleProduct || data.message || 'Product submitted successfully!')
       onClose()
@@ -202,7 +213,13 @@ export default function UploadResaleModal({ onClose, onSuccess }) {
                   <button
                     key={option.id}
                     type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, tag: option.id }))}
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        tag: option.id,
+                        unit: option.id === 'rent' ? prev.unit : '',
+                      }))
+                    }
                     className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left transition ${
                       active
                         ? option.id === 'sale'
@@ -229,6 +246,36 @@ export default function UploadResaleModal({ onClose, onSuccess }) {
               })}
             </div>
           </div>
+
+          {/* Mandatory Rental Unit Selector when Listing Type is For Rent */}
+          {form.tag === 'rent' && (
+            <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/5 p-4">
+              <label className="flex items-center gap-1.5 text-sm font-medium text-cyan-200 mb-2.5">
+                <Clock className="h-4 w-4 text-cyan-400" />
+                Rental Unit <span className="text-red-400">*</span>
+                <span className="text-xs font-normal text-slate-400">(How should the rent be charged?)</span>
+              </label>
+              <div className="grid grid-cols-3 gap-2.5">
+                {RESALE_RENT_UNITS.map((u) => {
+                  const active = form.unit === u.id
+                  return (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, unit: u.id }))}
+                      className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                        active
+                          ? 'border-cyan-400 bg-cyan-500/20 text-white shadow-md shadow-cyan-500/15'
+                          : 'border-white/10 bg-slate-950/60 text-slate-300 hover:border-white/20 hover:bg-white/5'
+                      }`}
+                    >
+                      {u.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Name & Brand */}
           <div className="grid gap-4 sm:grid-cols-2">

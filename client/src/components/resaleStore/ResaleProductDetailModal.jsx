@@ -18,7 +18,7 @@ import {
 import { fetchResaleProductDetails, deleteResaleProduct } from '../../api/resale'
 import LoadingSpinner from '../LoadingSpinner'
 import Alert from '../Alert'
-import { RESALE_STATUS, RESALE_TAGS } from '../../utils/constants'
+import { RESALE_STATUS, RESALE_TAGS, formatRentUnit } from '../../utils/constants'
 
 export default function ResaleProductDetailModal({
   productId,
@@ -72,6 +72,7 @@ export default function ResaleProductDetailModal({
     : null
   const normalizedTag = product?.tag?.toLowerCase()
   const tagMeta = normalizedTag ? RESALE_TAGS[normalizedTag] : null
+  const rentUnitLabel = formatRentUnit(product?.tag, product?.unit)
 
   const isLive = product?.status === 'live'
   const isRejected = product?.status === 'rejected'
@@ -222,15 +223,21 @@ export default function ResaleProductDetailModal({
                     <div>
                       <p className="font-display text-2xl font-bold text-white">
                         ₹{Number(product.price).toLocaleString('en-IN')}
+                        {rentUnitLabel && (
+                          <span className="ml-1.5 text-sm font-semibold text-cyan-300">
+                            / {rentUnitLabel}
+                          </span>
+                        )}
                       </p>
                       <p className="text-xs text-slate-400 mt-0.5">
                         Equivalent to ~{Math.round(Number(product.price) * 20)} TrashCoins
+                        {rentUnitLabel ? ` ${rentUnitLabel}` : ''}
                       </p>
                     </div>
                   ) : (
                     <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300">
                       <Clock className="h-3.5 w-3.5" />
-                      Awaiting Admin Pricing
+                      Awaiting Admin Pricing{rentUnitLabel ? ` (${rentUnitLabel})` : ''}
                     </div>
                   )}
                   <div className="mt-2 text-xs text-slate-300">

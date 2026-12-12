@@ -13,6 +13,7 @@ export const createResaleProduct = async (req, res) => {
             lng,
             lat,
             tag,
+            unit,
         } = req.body;
 
         if (lng === undefined || lat === undefined) {
@@ -51,6 +52,14 @@ export const createResaleProduct = async (req, res) => {
             });
         }
 
+        // Unit is mandatory only for rent listings.
+        if (normalizedTag === "rent" && (!unit || !String(unit).trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Unit is required for rental listings."
+            })
+        }
+
         const imageUrls = [];
         let aiAnalysis = null;
 
@@ -82,6 +91,9 @@ export const createResaleProduct = async (req, res) => {
             imageUrls,
             status: "pending_review",
             tag: normalizedTag,
+            ...(normalizedTag === "rent" && {
+                unit: String(unit).trim()
+            }),
             location: {
                 type: "Point",
                 coordinates: [Number(lng), Number(lat)],
@@ -296,6 +308,7 @@ export const getProductsByTag = async (req, res) => {
         const productsAsPerTag = await ResaleStoreProducts.find({
             tag: tagToSearch,
             status: "live",
+            seller: { $ne: userId },
             $or: [
                 { liveTill: { $gte: new Date() } },
                 { liveTill: null }

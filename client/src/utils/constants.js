@@ -69,3 +69,20 @@ export const RESALE_TAG_FILTERS = [
   { id: 'sale', label: 'For Sale' },
   { id: 'rent', label: 'For Rent' },
 ]
+
+export const RESALE_RENT_UNITS = [
+  { id: 'per_hour', label: 'Per Hour', suffix: 'per hour' },
+  { id: 'per_day', label: 'Per Day', suffix: 'per day' },
+  { id: 'per_month', label: 'Per Month', suffix: 'per month' },
+]
+
+export const RESALE_RENT_UNIT_LABELS = {
+  per_hour: 'per hour',
+  per_day: 'per day',
+  per_month: 'per month',
+}
+
+export const formatRentUnit = (tag, unit) => {
+  if (tag?.toLowerCase() !== 'rent' || !unit) return null
+  return RESALE_RENT_UNIT_LABELS[unit] || unit.replace('_', ' ')
+}
